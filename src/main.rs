@@ -1,3 +1,4 @@
+mod commands;
 mod models;
 mod utils;
 
@@ -29,25 +30,16 @@ fn main() {
     let mut habit_list: HabitList = load_data().unwrap_or_default();
 
     match cli.command {
-        Commands::Add { name } => {
-            // Check for duplicate (case-insensitive)
-            if habit_list.habits.iter().any(|h| h.name.eq_ignore_ascii_case(&name)) {
-                eprintln!("A habit named '{}' already exists.", name);
-            } else {
-                let habit = Habit::new(name.clone());
-                habit_list.habits.push(habit);
-                if let Err(e) = save_data(&habit_list) {
-                    eprintln!("Failed to save habits: {}", e);
-                } else {
-                    println!("Habit '{}' added!", name);
-                }
-            }
-        }
+        Commands::Add { name } => commands::add::run_add(name, &mut habit_list),
         Commands::Done { name } => {
             use chrono::Local;
             let today = Local::now().date_naive();
 
-            if let Some(habit) = habit_list.habits.iter_mut().find(|h| h.name.eq_ignore_ascii_case(&name)) {
+            if let Some(habit) = habit_list
+                .habits
+                .iter_mut()
+                .find(|h| h.name.eq_ignore_ascii_case(&name))
+            {
                 if habit.completions.contains(&today) {
                     println!("'{}' is already marked as done for today.", name);
                 } else {
@@ -63,7 +55,7 @@ fn main() {
             }
         }
         Commands::List => {
-            use chrono::{Local, Duration};
+            use chrono::{Duration, Local};
             if habit_list.habits.is_empty() {
                 println!("No habits found.");
                 return;
@@ -98,10 +90,14 @@ fn main() {
             }
         }
         Commands::Streak { name } => {
-            use chrono::{Local, Duration};
+            use chrono::{Duration, Local};
             let today = Local::now().date_naive();
 
-            if let Some(habit) = habit_list.habits.iter().find(|h| h.name.eq_ignore_ascii_case(&name)) {
+            if let Some(habit) = habit_list
+                .habits
+                .iter()
+                .find(|h| h.name.eq_ignore_ascii_case(&name))
+            {
                 let mut streak = 0;
                 for i in 0.. {
                     let day = today - Duration::days(i);
