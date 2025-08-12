@@ -1,5 +1,5 @@
-use serde::{Serialize, Deserialize};
 use chrono::NaiveDate;
+use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -16,5 +16,25 @@ impl Habit {
             name,
             completions: Vec::new(),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_new_habit() {
+        let habit = Habit::new("Test".to_string());
+        assert_eq!(habit.name, "Test");
+        assert!(habit.completions.is_empty());
+    }
+
+    #[test]
+    fn test_mark_done() {
+        let mut habit = Habit::new("Test".to_string());
+        let today = chrono::Local::now().date_naive();
+        habit.completions.push(today);
+        assert!(habit.completions.contains(&today));
     }
 }
