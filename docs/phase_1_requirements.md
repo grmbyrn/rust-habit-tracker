@@ -26,6 +26,7 @@ The purpose of this application is to provide a lightweight, terminal-based habi
 - Mark a habit as completed for today’s date
 - List all habits with recent completion history (last 7 days)
 - View streak count for each habit
+- **Delete a habit by name**
 - Persistent storage of data between runs (JSON file)
 - Works entirely offline
 
@@ -35,7 +36,7 @@ The purpose of this application is to provide a lightweight, terminal-based habi
 - Cloud sync or multi-device support
 - Detailed analytics beyond streaks and weekly history
 - Configurable categories/tags
-- Editing or deleting habits (will be considered for v1.1)
+- Editing habits (will be considered for v1.1)
 
 ---
 
@@ -70,16 +71,25 @@ The purpose of this application is to provide a lightweight, terminal-based habi
    - Command: `habit streak "Drink 2 liters of water"`
    - Returns: `Current streak: 5 days`
 
+5. **Delete Habit**  
+   _As a user, I want to delete a habit so I can remove habits I no longer want to track._  
+   **Acceptance Criteria:**
+
+   - Command: `habit delete "Drink 2 liters of water"`
+   - Returns: `Habit "Drink 2 liters of water" deleted.`
+   - If habit does not exist, return: `No habit named "Drink 2 liters of water" found.`
+
 ---
 
 ## 4. CLI Command Reference (MVP)
 
-| Command                 | Description                                   | Example                              |
-| ----------------------- | --------------------------------------------- | ------------------------------------ |
-| `habit add "<name>"`    | Add a new habit                               | `habit add "Meditate 10 minutes"`    |
-| `habit done "<name>"`   | Mark habit completed for today                | `habit done "Meditate 10 minutes"`   |
-| `habit list`            | Show all habits with last 7 days’ completions | `habit list`                         |
-| `habit streak "<name>"` | Show streak count for one habit               | `habit streak "Meditate 10 minutes"` |
+| Command                   | Description                                   | Example                              |
+| ------------------------- | --------------------------------------------- | ------------------------------------ |
+| `habit add "<name>"`      | Add a new habit                               | `habit add "Meditate 10 minutes"`    |
+| `habit done "<name>"`     | Mark habit completed for today                | `habit done "Meditate 10 minutes"`   |
+| `habit list`              | Show all habits with last 7 days’ completions | `habit list`                         |
+| `habit streak "<name>"`   | Show streak count for one habit               | `habit streak "Meditate 10 minutes"` |
+| `habit delete "<name>"`   | Delete a habit by name                        | `habit delete "Meditate 10 minutes"` |
 
 ---
 

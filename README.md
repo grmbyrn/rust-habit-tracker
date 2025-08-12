@@ -13,11 +13,11 @@ A Rust-based CLI application for tracking daily habits, streaks, and progress ov
 ## Features (MVP)
 
 - Add new habits by name
-- Mark habits as completed for today
-- List all habits with recent 7-day completion history
-- View current streak count for each habit
-- Persistent storage in a JSON file in the user’s home directory
-- Offline-first, terminal-based interface
+- Mark a habit as completed for today
+- List all habits with recent completion history (last 7 days)
+- View streak count for each habit
+- **Delete a habit by name**
+- Data is stored in a human-readable JSON file in your home directory
 
 ---
 
@@ -47,6 +47,14 @@ cargo run -- <COMMAND> [ARGS]
 ---
 
 ## Usage
+
+```sh
+habit add "Drink Water"
+habit done "Drink Water"
+habit list
+habit streak "Drink Water"
+habit delete "Drink Water"
+```
 
 ### Commands
 

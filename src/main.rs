@@ -3,9 +3,8 @@ mod models;
 mod utils;
 
 use clap::{Parser, Subcommand};
-use models::habit::Habit;
 use models::habit_list::HabitList;
-use utils::storage::{load_data, save_data};
+use utils::storage::load_data;
 
 #[derive(Parser)]
 #[command(name = "habit")]
@@ -21,6 +20,7 @@ enum Commands {
     Done { name: String },
     List,
     Streak { name: String },
+    Delete { name: String },
 }
 
 fn main() {
@@ -31,86 +31,9 @@ fn main() {
 
     match cli.command {
         Commands::Add { name } => commands::add::run_add(name, &mut habit_list),
-        Commands::Done { name } => {
-            use chrono::Local;
-            let today = Local::now().date_naive();
-
-            if let Some(habit) = habit_list
-                .habits
-                .iter_mut()
-                .find(|h| h.name.eq_ignore_ascii_case(&name))
-            {
-                if habit.completions.contains(&today) {
-                    println!("'{}' is already marked as done for today.", name);
-                } else {
-                    habit.completions.push(today);
-                    if let Err(e) = save_data(&habit_list) {
-                        eprintln!("Failed to save habits: {}", e);
-                    } else {
-                        println!("Marked '{}' as done for today!", name);
-                    }
-                }
-            } else {
-                eprintln!("No habit named '{}' found.", name);
-            }
-        }
-        Commands::List => {
-            use chrono::{Duration, Local};
-            if habit_list.habits.is_empty() {
-                println!("No habits found.");
-                return;
-            }
-            // Sort habits alphabetically
-            let mut habits = habit_list.habits.clone();
-            habits.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
-
-            for habit in habits {
-                print!("{}: ", habit.name);
-                // Show last 7 days
-                let today = Local::now().date_naive();
-                for i in (0..7).rev() {
-                    let day = today - Duration::days(i);
-                    if habit.completions.contains(&day) {
-                        print!("✅ ");
-                    } else {
-                        print!("❌ ");
-                    }
-                }
-                // Calculate streak
-                let mut streak = 0;
-                for i in 0.. {
-                    let day = today - Duration::days(i);
-                    if habit.completions.contains(&day) {
-                        streak += 1;
-                    } else {
-                        break;
-                    }
-                }
-                println!("| Streak: {}", streak);
-            }
-        }
-        Commands::Streak { name } => {
-            use chrono::{Duration, Local};
-            let today = Local::now().date_naive();
-
-            if let Some(habit) = habit_list
-                .habits
-                .iter()
-                .find(|h| h.name.eq_ignore_ascii_case(&name))
-            {
-                let mut streak = 0;
-                for i in 0.. {
-                    let day = today - Duration::days(i);
-                    if habit.completions.contains(&day) {
-                        streak += 1;
-                    } else {
-                        break;
-                    }
-                }
-                println!("Current streak for '{}': {} day(s)", name, streak);
-            } else {
-                eprintln!("No habit named '{}' found.", name);
-            }
-        }
+        Commands::Done { name } => commands::done::run_done(name, &mut habit_list),
+        Commands::List => commands::list::run_list(&habit_list),
+        Commands::Streak { name } => commands::streak::run_streak(name, &habit_list),
+        Commands::Delete { name } => commands::delete::run_delete(name, &mut habit_list),
     }
 }
